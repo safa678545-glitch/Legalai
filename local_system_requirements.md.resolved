@@ -1,0 +1,44 @@
+# 💻 System Requirements Analysis
+### Local Development & Testing Environment
+
+To run the entire open-source stack (Docker containers + Python backend + Local Embeddings) on a single machine, here is the breakdown of what resources are consumed and the minimum/recommended hardware required.
+
+---
+
+## 1. Resource Breakdown by Component
+
+| Component | CPU Usage | RAM Usage | Storage (Disk) | Notes |
+|-----------|-----------|-----------|----------------|-------|
+| **Docker Compose Services** | Low-Medium | ~2.5 GB | ~5 GB (images) | Runs PostgreSQL, Keycloak, Prometheus, Grafana |
+| **ChromaDB** (Vector Store) | Low | ~500 MB | <1 GB | Very lightweight for text |
+| **Python Backend** (LangGraph) | Low | ~500 MB | ~1 GB (pip env) | The core orchestrator |
+| **`sentence-transformers`** (Embeddings) | Medium (Burst) | ~1 GB | ~200 MB | `all-MiniLM-L6-v2` runs very fast on standard CPUs |
+| **Unstructured.io OCR** | High (Burst) | ~1.5 GB | ~1 GB | Intensive only during document ingestion |
+| *(Optional)* **Ollama Local LLM** | Very High | ~6-8 GB | ~5 GB (weights) | Only used if DeepSeek API fails (Fallback) |
+
+---
+
+## 2. Minimum System Requirements
+*This will run the stack, but document ingestion (OCR) and fallback LLM generation will be slow.*
+
+* **CPU**: 4-Core Processor (e.g., Intel Core i5 / AMD Ryzen 5 series from the last 4-5 years)
+* **RAM**: **8 GB** (absolute minimum if NOT running Ollama); **16 GB** (if running Ollama)
+* **Storage**: 20 GB free space (SSD strongly recommended)
+* **OS**: Linux (Ubuntu 20.04+), macOS (Intel or Apple Silicon), or Windows 10/11 with WSL2
+* **GPU**: None required (Embeddings will run on CPU).
+
+---
+
+## 3. Recommended System Requirements
+*This ensures smooth, fast development with instant OCR parsing and no memory swapping.*
+
+* **CPU**: 8-Core Processor (e.g., Apple M1/M2/M3, Intel i7 12th Gen+, AMD Ryzen 7)
+* **RAM**: **16 GB to 32 GB** (Highly recommended for Docker + heavy Python data processing)
+* **Storage**: 50 GB free space on a fast NVMe SSD
+* **GPU**: Any Apple Silicon (M-series) or a dedicated NVIDIA GPU (6GB+ VRAM). 
+  * *Why?* While not strictly required, a GPU accelerates Unstructured OCR and `sentence-transformers` embedding generation by 5x–10x. It is also mandatory if you want the local **Ollama** fallback LLM to respond in real-time.
+
+---
+
+## Summary
+Since you are using the **DeepSeek API** to handle the heaviest lifting (the actual LLM reasoning and text generation), you **do not need a massive AI workstation** with expensive GPUs. A standard modern developer laptop with **16GB of RAM and an SSD** is perfectly capable of running this entire stack comfortably.
